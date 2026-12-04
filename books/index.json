@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-10-31",
+  "updated": "2026-12-04",
   "books": [
     {
       "slot": "person-001",
@@ -570,6 +570,28 @@
       "customCover": true,
       "customBack": true,
       "spineText": "夢見草と裏庭の白き翼下",
+      "spreads": 8
+    },
+    {
+      "slot": "story-004",
+      "type": "story",
+      "tier": "y2",
+      "color": "#d9c3cf",
+      "coverTop": "",
+      "coverName": "",
+      "customCover": true,
+      "spineText": "いただきます",
+      "spreads": 8
+    },
+    {
+      "slot": "story-005",
+      "type": "story",
+      "tier": "y2",
+      "color": "#d9c3cf",
+      "coverTop": "",
+      "coverName": "",
+      "customCover": true,
+      "spineText": "視界の果て",
       "spreads": 8
     }
   ]
