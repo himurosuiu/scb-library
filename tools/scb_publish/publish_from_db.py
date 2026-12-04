@@ -234,7 +234,8 @@ def fetch_person_themes(url, key):
         sys.exit(f'Cannot reach Supabase: {e.reason}')
 
 
-STORY_CAPACITY = 26          # story-001 .. story-026 are the books on the shelf prepared in the world
+STORY_CAPACITY = 26          # story-001 .. story-026 are the books on the general shelf prepared in the world
+FORBIDDEN_SHELF_CAPACITY = 52   # anchors of the forbidden library in the world, shared with person books that carry zone=forbidden
 MEDIA_CATEGORIES = ('イラスト', '漫画', '音楽')   # picture / manga / music works are shown on the website only (no world book)
 AUDIO_RE = re.compile(r'^assets/uploads/(fan-[0-9a-f]{32})/([0-9a-f-]{36}\.mp3)$')
 STORY_TIER = 'y2'            # cover / back / page-edge art of the fan books (one of y1 y2 y3 teacher)
@@ -274,7 +275,8 @@ def fan_media(m, url, rep, title):
 
 
 def assign_story_slots(works, old_works, rep):
-    """Stable slot numbers: a work keeps its slots while its volume count is unchanged; new works take the lowest free numbers."""
+    """Stable slot numbers: a work keeps its slots while its volume count is unchanged; new works take the lowest free numbers.
+    The shelf (general / forbidden) does not change the slot: the manifest entry gets zone=forbidden and the world moves the book."""
     old = {w['id']: list(w.get('slots', [])) for w in old_works}
     used, result = set(), {}
     for w in works:                                      # first pass: keep what still fits
@@ -769,7 +771,7 @@ def main():
         for row in fan_rows:
             d = row['data']
             works.append({'id': row['id'], 'title': d['title'], 'author': d.get('author', ''), 'category': d.get('category', '小説・SS'), 'summary': d.get('summary', ''),
-                          'cover': d.get('cover'), 'body': d.get('body', ''), 'illustrations': d.get('illustrations') or [], 'art': d.get('art') or {}, 'characterIds': [x for x in (d.get('characters') or []) if isinstance(x, str) and re.match(r'^[a-z0-9][a-z0-9-]{0,79}$', x)], 'volumes': 0 if d.get('category') in MEDIA_CATEGORIES else fanbook.estimate_volumes(d)})
+                          'cover': d.get('cover'), 'shelf': 'forbidden' if d.get('shelf') == 'forbidden' else 'general', 'body': d.get('body', ''), 'illustrations': d.get('illustrations') or [], 'art': d.get('art') or {}, 'characterIds': [x for x in (d.get('characters') or []) if isinstance(x, str) and re.match(r'^[a-z0-9][a-z0-9-]{0,79}$', x)], 'volumes': 0 if d.get('category') in MEDIA_CATEGORIES else fanbook.estimate_volumes(d)})
             works[-1]['media'] = fan_media(d.get('media') or {}, url, rep, d['title'])
         slot_map = assign_story_slots(works, fan_old.get('works', []), rep)
         for w in works:
@@ -832,7 +834,12 @@ def main():
             else:
                 entry['spineText'] = (f'{w["title"]}{label}' if label else w['title'])[:40]
             entry['spreads'] = 8
+            if w.get('shelf') == 'forbidden':
+                entry['zone'] = 'forbidden'               # the world puts this book on the forbidden-library shelf
             books.append(entry)
+    nf_ = sum(1 for b_ in books if b_.get('zone') == 'forbidden')
+    if nf_ > FORBIDDEN_SHELF_CAPACITY:
+        rep.warn(f'{nf_} books want the forbidden shelf but the world has only {FORBIDDEN_SHELF_CAPACITY} places; the rest are hidden')
     idx_file = a.repo / 'books' / 'index.json'
     old_idx = json.loads(idx_file.read_text(encoding='utf-8')) if idx_file.exists() else {'books': [], 'updated': ''}
     new_idx = {'version': 1, 'updated': old_idx.get('updated') or datetime.date.today().isoformat(), 'books': books}

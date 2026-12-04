@@ -105,7 +105,7 @@ async function loadMine() {
 function openEditor(w) {
   current = w ? { ...w, illustrations: (w.illustrations || []).map(x => ({ ...x })), art: { ...(w.art || {}) }, media: { images: ((w.media || {}).images || []).map(x => ({ ...x })), audio: (w.media || {}).audio || null, direction: (w.media || {}).direction || 'rtl' }, characters: [...(w.characters || [])] } : { id: null, title: '', author: '', category: '小説・SS', summary: '', cover: null, body: '', status: 'draft', illustrations: [], art: {}, media: { images: [], audio: null, direction: 'rtl' }, characters: [] };
   $('editor').hidden = false; $('edTitle').textContent = current.id ? '作品の編集' : '新しい作品';
-  $('title').value = current.title; $('author').value = current.author; $('category').value = current.category; $('summary').value = current.summary; $('body').value = current.body;
+  $('title').value = current.title; $('author').value = current.author; $('category').value = current.category; $('summary').value = current.summary; $('body').value = current.body; $('shelf').value = current.shelf === 'forbidden' ? 'forbidden' : 'general';
   $('coverTitle').value = current.art.coverTitle || ''; applyMode(); renderMedia(); renderTags(); $('del').hidden = !current.id; showCover(); showArt(); renderIlls(); refresh(); $('editor').scrollIntoView({ behavior: 'smooth' });
 }
 function showCover() { const b = $('coverBox'); b.replaceChildren(); const u = imgUrl(current.cover); if (u) { const im = el('img', { src: u, alt: '' }); const x = el('button', { type: 'button' }, '表紙を外す'); x.onclick = () => { current.cover = null; showCover(); }; b.append(im, x); } }
@@ -286,7 +286,10 @@ async function save(submit) {
   if (!media && submit && Array.from(body).length < 200) return say('本文が短すぎます（200 字以上で審査に出せます）', 'err');
   try {
     const r = await rpc('scb_fan_save', { p_id: current.id, p_title: title, p_author: cleanText($('author').value).trim(), p_category: $('category').value, p_summary: cleanText($('summary').value), p_cover: current.cover, p_body: body, p_submit: submit, p_illust: media ? [] : current.illustrations.map(x => ({ image: x.image, caption: cleanText(x.caption || ''), after: Math.min(x.after, pages.length) })), p_art: media ? {} : artPayload(), p_media: mediaPayload(), p_chars: current.characters });
-    current.id = r.id; current.status = r.status; say(submit ? '審査に出しました。承認されると本になります。' : '下書きを保存しました。', 'ok');
+    current.id = r.id; current.status = r.status;
+    const shelf = $('shelf').value;
+    if (!media && shelf !== (current.shelf || 'general')) { const s = await rpc('scb_fan_set_shelf', { p_id: r.id, p_shelf: shelf }); current.shelf = shelf; if (s && s.status) current.status = s.status; }
+    say(submit ? '審査に出しました。承認されると本になります。' : '下書きを保存しました。', 'ok');
     await loadMine(); $('del').hidden = false;
   } catch (e) { say('保存できませんでした: ' + e.message, 'err'); }
 }
@@ -307,7 +310,7 @@ async function loadPending() {
     const decide = async yes => { try { await rpc('scb_fan_decide', { p_id: w.id, p_ok: yes, p_note: yes ? '' : cleanText(note.value) }); await loadPending(); await loadMine(); } catch (e) { alert('処理できませんでした: ' + e.message); } };
     ok.onclick = () => decide(true); ng.onclick = () => decide(false);
     const its = buildItems(paginate(w.body || ''), w.illustrations || []); const n = its.length;
-    box.append(el('div', { className: 'pend' }, el('strong', {}, w.title), el('span', { className: 'muted' }, `　${w.author || '（作者名なし）'} ・ ${w.category} ・ ${(w.body || '').length.toLocaleString()} 字（${n} ページ → ${volumesOf(its)} 冊、挿絵 ${(w.illustrations || []).length} 枚${(w.media && w.media.images && w.media.images.length) ? '、画像 ' + w.media.images.length + ' 枚' : ''}${(w.media && w.media.audio) ? '、mp3 あり' : ''}${Object.keys(w.art || {}).length ? '、本の外側：' + Object.keys(w.art).join('/') : ''}）`),
+    box.append(el('div', { className: 'pend' }, el('strong', {}, w.title), el('span', { className: 'muted' }, `　${w.author || '（作者名なし）'} ・ ${w.category}${w.shelf === 'forbidden' ? ' ・ 禁書庫の書架' : ''} ・ ${(w.body || '').length.toLocaleString()} 字（${n} ページ → ${volumesOf(its)} 冊、挿絵 ${(w.illustrations || []).length} 枚${(w.media && w.media.images && w.media.images.length) ? '、画像 ' + w.media.images.length + ' 枚' : ''}${(w.media && w.media.audio) ? '、mp3 あり' : ''}${Object.keys(w.art || {}).length ? '、本の外側：' + Object.keys(w.art).join('/') : ''}）`),
       el('p', {}, w.summary || ''), el('details', {}, el('summary', {}, '本文を読む'), el('pre', {}, w.body || '')), note, ok, ng));
   }
 }
