@@ -581,7 +581,8 @@
       "coverName": "",
       "customCover": true,
       "spineText": "いただきます",
-      "spreads": 8
+      "spreads": 8,
+      "zone": "forbidden"
     },
     {
       "slot": "story-005",
@@ -592,7 +593,8 @@
       "coverName": "",
       "customCover": true,
       "spineText": "視界の果て",
-      "spreads": 8
+      "spreads": 8,
+      "zone": "forbidden"
     }
   ]
 }
