@@ -147,6 +147,12 @@
     "fujimiya-iori": {
       "relationships": [
         {
+          "characterId": "fujiwara-tetora",
+          "kind": "friend",
+          "label": "好きだったひと",
+          "approved": true
+        },
+        {
           "characterId": "tsukisa-yuru",
           "kind": "friend",
           "label": "部活の仲間",
@@ -235,6 +241,12 @@
     },
     "senga-yura": {
       "relationships": [
+        {
+          "characterId": "fujiwara-tetora",
+          "kind": "friend",
+          "label": "恋路を応援したい後輩",
+          "approved": true
+        },
         {
           "characterId": "fujimiya-iori",
           "kind": "sister",
@@ -389,7 +401,21 @@
       "dislikes": "寒さ　苦いもの　歌や楽器（好きだけどへた）",
       "firstPerson": "わたし",
       "secondPerson": "あなた",
-      "about": "穏やかでマイペースな、人魚の女の子。\nいい匂いがして楽しそうだったから、サロンの綺麗な中庭が好きだからと居着くうち、いつの間にかサロン係になっていた。\n\n人の長所や小さな美しさによく気付き、思ったことを素直に口にする。\n飾らない褒め言葉に思わず照れてしまう生徒も少なくないが、相手を照れさせても本人はきょとんとしていることが多い。"
+      "about": "穏やかでマイペースな、人魚の女の子。\nいい匂いがして楽しそうだったから、サロンの綺麗な中庭が好きだからと居着くうち、いつの間にかサロン係になっていた。\n\n人の長所や小さな美しさによく気付き、思ったことを素直に口にする。\n飾らない褒め言葉に思わず照れてしまう生徒も少なくないが、相手を照れさせても本人はきょとんとしていることが多い。",
+      "relationships": [
+        {
+          "characterId": "fujimiya-iori",
+          "kind": "friend",
+          "label": "好きだったひと",
+          "approved": true
+        },
+        {
+          "characterId": "senga-yura",
+          "kind": "friend",
+          "label": "恋路を応援したい後輩",
+          "approved": true
+        }
+      ]
     },
     "himemiya-miyu": {
       "about": "いわゆるうさぎ系女子。\n自分が一番かわいいと思っている。\nかわいい私が桜花生なんて最強じゃない？くらいのノリで入学した。学年問わずタメ口で、時々先生に注意されることも。\n一人称は\"みゆ\"で、感情的になると\"あたし\"になる。\n誰にも見せられないノートがあるらしい。"

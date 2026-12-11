@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-04",
+  "updated": "2026-12-11",
   "books": [
     {
       "slot": "person-001",
@@ -595,6 +595,66 @@
       "spineText": "視界の果て",
       "spreads": 8,
       "zone": "forbidden"
+    },
+    {
+      "slot": "story-006",
+      "type": "story",
+      "tier": "y2",
+      "color": "#d9c3cf",
+      "coverTop": "",
+      "coverName": "特別進級制度",
+      "spineText": "特別進級制度",
+      "spreads": 8
+    },
+    {
+      "slot": "story-007",
+      "type": "story",
+      "tier": "y2",
+      "color": "#d9c3cf",
+      "coverTop": "",
+      "coverName": "最後の2分、最初の約束",
+      "spineText": "最後の2分、最初の約束",
+      "spreads": 8
+    },
+    {
+      "slot": "story-008",
+      "type": "story",
+      "tier": "y2",
+      "color": "#d9c3cf",
+      "coverTop": "",
+      "coverName": "春の嵐？",
+      "spineText": "春の嵐？",
+      "spreads": 8
+    },
+    {
+      "slot": "story-009",
+      "type": "story",
+      "tier": "y2",
+      "color": "#d9c3cf",
+      "coverTop": "",
+      "coverName": "小さな芽",
+      "spineText": "小さな芽",
+      "spreads": 8
+    },
+    {
+      "slot": "story-010",
+      "type": "story",
+      "tier": "y2",
+      "color": "#d9c3cf",
+      "coverTop": "",
+      "coverName": "気ままな兎と風見鳥",
+      "spineText": "気ままな兎と風見鳥",
+      "spreads": 8
+    },
+    {
+      "slot": "story-011",
+      "type": "story",
+      "tier": "y2",
+      "color": "#d9c3cf",
+      "coverTop": "",
+      "coverName": "縮まらない距離",
+      "spineText": "縮まらない距離",
+      "spreads": 8
     }
   ]
 }
