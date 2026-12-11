@@ -64,8 +64,8 @@
    }
    const panel=document.querySelector('.map-panel');
    const legend=document.createElement('div');legend.className='rel-icon-legend';
-   legend.setAttribute('aria-label','関係の種類の凡例（サンプル）');
-   const legendTitle=document.createElement('strong');legendTitle.textContent='凡例（サンプル）';legend.append(legendTitle);
+   legend.setAttribute('aria-label','関係の種類の凡例');
+   const legendTitle=document.createElement('strong');legendTitle.textContent='凡例';legend.append(legendTitle);
    for(const [name,label] of [['family','家族・姉妹'],['love','恋愛・感情'],['friend','友情・親友'],['school','学園・団体']]){
     const item=document.createElement('span');item.className='rel-legend-item '+name;
     const icon=document.createElement('img');icon.src=artRoot+name+'.svg';icon.alt='';

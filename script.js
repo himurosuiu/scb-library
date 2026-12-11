@@ -13,7 +13,7 @@ function renderCharacters(characters){
  for(const [i,c] of characters.filter(isFeatured).entries()){
   const b=document.createElement('button');b.className='polaroid';b.type='button';
   b.style.setProperty('--rotation',`${[-3,2,-2,3,-1,2,-3,3,-1,2][i%10]}deg`);
-  b.setAttribute('aria-label',`${c.name} の人物紹介（デモ）`);
+  b.setAttribute('aria-label',`${c.name} の人物紹介`);
   const img=document.createElement('img');img.src=imgPath(c);img.alt=`${c.name} の写真`;
   img.loading='lazy';img.decoding='async';
   const n=document.createElement('strong');n.textContent=c.name;
@@ -26,7 +26,7 @@ function renderCharacters(characters){
 }
 function renderWorks(works){
  const root=byId('workCards');root.replaceChildren();
- for(const w of works){const b=document.createElement('button');b.className='work-card';b.type='button';const img=document.createElement('img');img.src=w.image;img.alt='';img.loading='lazy';const box=document.createElement('div');box.className='work-card-body';const cat=document.createElement('span');cat.className='category';cat.textContent=w.category;const h=document.createElement('h3');h.textContent=w.title;const p=document.createElement('p');p.textContent=w.description;const arrow=document.createElement('div');arrow.className='arrow';arrow.textContent='→';box.append(cat,h,p,arrow);b.append(img,box);b.addEventListener('click',()=>{if(w.link){location.href=w.link;}else{notice(w.title,w.demo===false?(w.description||''):'この作品は画面レイアウト確認用のデモコンテンツです。実際の投稿作品ではありません。');}});root.append(b);}
+ for(const w of works){const b=document.createElement('button');b.className='work-card';b.type='button';const img=document.createElement('img');img.src=w.image;img.alt='';img.loading='lazy';const box=document.createElement('div');box.className='work-card-body';const cat=document.createElement('span');cat.className='category';cat.textContent=w.category;const h=document.createElement('h3');h.textContent=w.title;const p=document.createElement('p');p.textContent=w.description;const arrow=document.createElement('div');arrow.className='arrow';arrow.textContent='→';box.append(cat,h,p,arrow);b.append(img,box);b.addEventListener('click',()=>{if(w.link){location.href=w.link;}else{notice(w.title,w.description||'');}});root.append(b);}
 }
 function renderSearch(query){
  const root=byId('searchResults');root.replaceChildren();const q=normalizeJapanese(query);
@@ -46,7 +46,6 @@ byId('characterSearch').addEventListener('input',e=>renderSearch(e.target.value.
 byId('showCharacters').addEventListener('click',()=>{location.href='characters/';});
 byId('relationshipPreview').addEventListener('click',()=>{location.href='relationships/';});
 byId('worksMore').addEventListener('click',()=>{location.href='fan-library/';});
-byId('groupsMore').addEventListener('click',()=>notice('学園案内','学年・クラス・クラブ・教員などのグループ一覧は次の工程で実装します。'));
 byId('infoClose').addEventListener('click',()=>info.close());
 async function loadJson(path){const r=await fetch(path);if(!r.ok)throw new Error(`${path}: HTTP ${r.status}`);return r.json();}
 function applyTexts(texts){
@@ -59,10 +58,20 @@ function applyTexts(texts){
   value.split('\n').forEach((line,i)=>{if(i)el.append(document.createElement('br'));el.append(document.createTextNode(line));});
  }
 }
+const FALLBACK_IMAGES=['assets/archive-1.jpg','assets/archive-2.jpg','assets/archive-3.jpg'];
+function homeWorks(chosen,fan){
+ const picked=(chosen||[]).filter(w=>w&&w.demo===false);   // works chosen by the administrator (home.works setting) come first
+ if(picked.length)return picked;
+ const latest=fan.slice(-3).reverse();                     // otherwise: the newest approved fan works
+ return latest.map((w,i)=>{const first=w.media&&w.media.images&&w.media.images[0];const text=[w.author,w.summary].filter(Boolean).join('　');
+  return {id:'fan-'+w.id,category:w.category||'小説・SS',title:w.title,description:text.length>70?text.slice(0,70)+'…':text,image:w.cover||(first&&first.image)||FALLBACK_IMAGES[i%FALLBACK_IMAGES.length],link:'fan-library/read.html?id='+encodeURIComponent(w.id),demo:false};});
+}
 async function init(){
  try{data=await loadJson('data/public-demo.json');}catch(e){console.warn('Demo data unavailable:',e);data={characters:[],works:[]};}
  try{const all=await loadJson('data/public-people-all.json');const demomap=new Map(data.characters.map(c=>[c.id,c]));searchablePeople=(all.people||[]).map(p=>({...p,...(demomap.get(p.id)||{})}));for(const c of data.characters){if(!searchablePeople.some(p=>p.id===c.id))searchablePeople.push(c);}}
  catch(e){console.warn('Full public list unavailable:',e);searchablePeople=data.characters;}
- renderCharacters(data.characters);renderWorks(data.works);applyTexts(data.texts);
+ renderCharacters(data.characters);applyTexts(data.texts);
+ let fan=[];try{fan=(await loadJson('data/fanworks.json')).works||[];}catch(e){console.warn('Fan works unavailable:',e);}
+ renderWorks(homeWorks(data.works,fan));
 }
 init();

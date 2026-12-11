@@ -315,6 +315,25 @@ async function loadPending() {
   }
 }
 
+async function loadAll() {
+  const rows = (await rpc('scb_fan_all', {})) || []; const box = $('allWorks'); box.replaceChildren();
+  if (!rows.length) { box.append(el('p', { className: 'muted' }, '作品はまだありません')); return; }
+  for (const w of rows) {
+    const au = el('input', { type: 'text', maxLength: 40, value: w.author || '', placeholder: '作者名（40字まで）' });
+    const sh = el('select', {}, el('option', { value: 'general' }, '一般書架'), el('option', { value: 'forbidden' }, '禁書庫の書架')); sh.value = w.shelf === 'forbidden' ? 'forbidden' : 'general';
+    const btn = el('button', { type: 'button' }, '保存'), msg = el('span', { className: 'muted' });
+    btn.onclick = async () => {
+      try {
+        const name = cleanText(au.value).trim();
+        if (name !== (w.author || '')) { await rpc('scb_fan_set_author', { p_id: w.id, p_author: name }); w.author = name; }
+        if (sh.value !== (w.shelf || 'general')) { await rpc('scb_fan_set_shelf', { p_id: w.id, p_shelf: sh.value }); w.shelf = sh.value; }
+        msg.textContent = ' 保存しました（約15分で反映）';
+      } catch (e) { msg.textContent = ' 失敗: ' + e.message; }
+    };
+    box.append(el('div', { className: 'pend' }, el('strong', {}, w.title || '（無題）'), el('span', { className: 'muted' }, `　${w.category} ・ ${STATUS[w.status] || w.status}　`), au, sh, btn, msg));
+  }
+}
+
 // ---------------------------------------------------------------- start
 async function start() {
   try {
@@ -324,7 +343,7 @@ async function start() {
     admin = (await rpc('is_scb_super_admin')) === true; $('priv').textContent = admin ? '権限：super_admin（審査もできます）' : '権限：メンバー';
     try { await loadMine(); } catch (e) { if (/scb_fan_mine|PGRST202|404/.test(e.message)) throw new Error('この機能はまだ使えません（SQL 21 を実行してください）'); throw e; }
     $('panel').hidden = false;
-    if (admin) { $('adminBox').hidden = false; await loadPending(); }
+    if (admin) { $('adminBox').hidden = false; await loadPending(); try { await loadAll(); $('allBox').hidden = false; } catch (e) { $('allBox').hidden = true; } }
   } catch (e) { $('who').textContent = '初期化に失敗しました: ' + e.message; $('who').className = 'err'; }
 }
 $('login').disabled = !ready;
